@@ -26,10 +26,10 @@ import lombok.Setter;
 public class Task{
     
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE,generator="task_seq")
     @SequenceGenerator(sequenceName="tasks_seq",
                         name="task_seq",
-                        allocationSize=2
+                        allocationSize=1
     )
     private Long id;
 

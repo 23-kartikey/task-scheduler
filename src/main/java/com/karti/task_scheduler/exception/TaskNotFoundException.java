@@ -11,7 +11,7 @@ public class TaskNotFoundException extends RuntimeException{
     }
 
     public TaskNotFoundException(String msg){
-        throw new RuntimeException("Task not found: "+msg);
+        super("Task not found: "+msg);
     }
 
 }

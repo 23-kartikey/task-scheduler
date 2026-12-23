@@ -1,19 +1,44 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15
-    container_name: task-scheduler-db
-    restart: always
     environment:
       POSTGRES_DB: task_scheduler
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      TZ: Asia/Kolkata
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
-      - "5431:5432"
+      - "${DB_PORT:-5431}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d task_scheduler"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/task_scheduler
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      SERVER_PORT: 8081
+      POLL_MS: ${POLL_MS:-1000}
+      WORKERS: ${WORKERS:-4}
+      QUEUE_CAPACITY: ${QUEUE_CAPACITY:-16}
+      BATCH_SIZE: ${BATCH_SIZE:-10}
+      LEASE_SECONDS: ${LEASE_SECONDS:-60}
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-3}
+      RETRY_INITIAL_MS: ${RETRY_INITIAL_MS:-1000}
+      RETRY_MAX_MS: ${RETRY_MAX_MS:-60000}
+      SHUTDOWN_SECONDS: ${SHUTDOWN_SECONDS:-25}
+    ports:
+      - "${APP_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
 volumes:
   postgres_data:

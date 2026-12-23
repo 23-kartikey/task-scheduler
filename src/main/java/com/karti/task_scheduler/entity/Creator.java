@@ -17,9 +17,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy=InheritanceType.JOINED)
 @Entity
-@DiscriminatorColumn(name="user_type", discriminatorType=DiscriminatorType.STRING)
 public class Creator {
     
     @Id
